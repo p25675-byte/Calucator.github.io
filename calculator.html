@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator | Abdullahal Mohim</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:     #0d0d1a;
+      --card:   #13132b;
+      --purple: #7c3aed;
+      --pink:   #ec4899;
+      --cyan:   #06b6d4;
+      --yellow: #fbbf24;
+      --white:  #f1f5f9;
+      --grey:   #94a3b8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: none;
+    }
+
+    /* Glowing Cursor */
+    #cursor {
+      position: fixed;
+      width: 18px; height: 18px;
+      background: var(--pink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease, background 0.2s;
+      box-shadow: 0 0 15px var(--pink), 0 0 40px rgba(236,72,153,0.5);
+    }
+
+    /* Floating Background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(124,58,237,0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(6,182,212,0.15) 0%, transparent 50%);
+      z-index: -1;
+    }
+
+    /* Back Button */
+    .back-btn {
+      position: fixed;
+      top: 1.5rem; left: 1.5rem;
+      background: rgba(124,58,237,0.2);
+      color: #a78bfa;
+      border: 1px solid rgba(124,58,237,0.4);
+      padding: 0.5rem 1.2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .back-btn:hover { background: rgba(124,58,237,0.4); }
+
+    /* Title */
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--purple), var(--pink), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Calculator */
+    .calculator {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 1.5rem;
+      width: 340px;
+      border: 1px solid rgba(124,58,237,0.3);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(124,58,237,0.1);
+    }
+
+    /* Display */
+    .display {
+      background: rgba(0,0,0,0.4);
+      border-radius: 16px;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 1.2rem;
+      text-align: right;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .display .expression {
+      color: var(--grey);
+      font-size: 0.85rem;
+      min-height: 1.2rem;
+      margin-bottom: 0.3rem;
+    }
+    .display .result {
+      color: var(--white);
+      font-size: 2.2rem;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    /* Buttons Grid */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.7rem;
+    }
+
+    button {
+      padding: 1.1rem 0.5rem;
+      border-radius: 12px;
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      cursor: none;
+      transition: transform 0.1s, box-shadow 0.2s;
+    }
+    button:active { transform: scale(0.93); }
+
+    /* Number buttons */
+    .btn-num {
+      background: rgba(255,255,255,0.07);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .btn-num:hover { background: rgba(255,255,255,0.13); }
+
+    /* Operator buttons */
+    .btn-op {
+      background: rgba(124,58,237,0.25);
+      color: #a78bfa;
+      border: 1px solid rgba(124,58,237,0.4);
+    }
+    .btn-op:hover { background: rgba(124,58,237,0.45); box-shadow: 0 0 12px rgba(124,58,237,0.4); }
+
+    /* Equals button */
+    .btn-eq {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: white;
+      border: none;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+    }
+    .btn-eq:hover { box-shadow: 0 6px 25px rgba(124,58,237,0.6); }
+
+    /* Clear button */
+    .btn-clear {
+      background: rgba(236,72,153,0.2);
+      color: #f9a8d4;
+      border: 1px solid rgba(236,72,153,0.4);
+    }
+    .btn-clear:hover { background: rgba(236,72,153,0.4); }
+
+    /* Special buttons */
+    .btn-special {
+      background: rgba(6,182,212,0.15);
+      color: #67e8f9;
+      border: 1px solid rgba(6,182,212,0.3);
+    }
+    .btn-special:hover { background: rgba(6,182,212,0.3); }
+
+    /* Span 2 columns */
+    .span2 { grid-column: span 2; }
+
+    /* Footer credit */
+    .credit {
+      margin-top: 1.5rem;
+      color: var(--grey);
+      font-size: 0.8rem;
+    }
+    .credit span {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+
+  <a href="index.html" class="back-btn">← Back to Portfolio</a>
+
+  <p class="page-title">🧮 Calculator</p>
+
+  <div class="calculator">
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <div class="buttons">
+      <!-- Row 1 -->
+      <button class="btn-clear" onclick="clearAll()">AC</button>
+      <button class="btn-special" onclick="toggleSign()">+/-</button>
+      <button class="btn-special" onclick="percentage()">%</button>
+      <button class="btn-op" onclick="inputOp('/')">÷</button>
+
+      <!-- Row 2 -->
+      <button class="btn-num" onclick="inputNum('7')">7</button>
+      <button class="btn-num" onclick="inputNum('8')">8</button>
+      <button class="btn-num" onclick="inputNum('9')">9</button>
+      <button class="btn-op" onclick="inputOp('*')">×</button>
+
+      <!-- Row 3 -->
+      <button class="btn-num" onclick="inputNum('4')">4</button>
+      <button class="btn-num" onclick="inputNum('5')">5</button>
+      <button class="btn-num" onclick="inputNum('6')">6</button>
+      <button class="btn-op" onclick="inputOp('-')">−</button>
+
+      <!-- Row 4 -->
+      <button class="btn-num" onclick="inputNum('1')">1</button>
+      <button class="btn-num" onclick="inputNum('2')">2</button>
+      <button class="btn-num" onclick="inputNum('3')">3</button>
+      <button class="btn-op" onclick="inputOp('+')">+</button>
+
+      <!-- Row 5 -->
+      <button class="btn-num span2" onclick="inputNum('0')">0</button>
+      <button class="btn-num" onclick="inputDot()">.</button>
+      <button class="btn-eq" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <p class="credit">Made by <span>Abdullahal Mohim</span></p>
+
+  <script>
+    let currentInput = '0';
+    let previousInput = '';
+    let operator = null;
+    let shouldReset = false;
+
+    const resultEl    = document.getElementById('result');
+    const expressionEl = document.getElementById('expression');
+
+    function updateDisplay(val) {
+      resultEl.textContent = val;
+    }
+
+    function inputNum(num) {
+      if (shouldReset) {
+        currentInput = num;
+        shouldReset = false;
+      } else {
+        currentInput = currentInput === '0' ? num : currentInput + num;
+      }
+      updateDisplay(currentInput);
+    }
+
+    function inputDot() {
+      if (shouldReset) { currentInput = '0'; shouldReset = false; }
+      if (!currentInput.includes('.')) currentInput += '.';
+      updateDisplay(currentInput);
+    }
+
+    function inputOp(op) {
+      if (operator && !shouldReset) calculate(true);
+      previousInput = currentInput;
+      operator = op;
+      shouldReset = true;
+      const symbols = { '/': '÷', '*': '×', '-': '−', '+': '+' };
+      expressionEl.textContent = previousInput + ' ' + symbols[op];
+    }
+
+    function calculate(silent = false) {
+      if (!operator || !previousInput) return;
+      const a = parseFloat(previousInput);
+      const b = parseFloat(currentInput);
+      let res;
+      switch (operator) {
+        case '+': res = a + b; break;
+        case '-': res = a - b; break;
+        case '*': res = a * b; break;
+        case '/': res = b !== 0 ? a / b : 'Error'; break;
+      }
+      const symbols = { '/': '÷', '*': '×', '-': '−', '+': '+' };
+      if (!silent) expressionEl.textContent = previousInput + ' ' + symbols[operator] + ' ' + currentInput + ' =';
+      currentInput = res.toString();
+      updateDisplay(currentInput);
+      operator = null;
+      shouldReset = true;
+    }
+
+    function clearAll() {
+      currentInput = '0';
+      previousInput = '';
+      operator = null;
+      shouldReset = false;
+      expressionEl.textContent = '';
+      updateDisplay('0');
+    }
+
+    function toggleSign() {
+      currentInput = (parseFloat(currentInput) * -1).toString();
+      updateDisplay(currentInput);
+    }
+
+    function percentage() {
+      currentInput = (parseFloat(currentInput) / 100).toString();
+      updateDisplay(currentInput);
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', e => {
+      if (e.key >= '0' && e.key <= '9') inputNum(e.key);
+      else if (e.key === '.') inputDot();
+      else if (e.key === '+') inputOp('+');
+      else if (e.key === '-') inputOp('-');
+      else if (e.key === '*') inputOp('*');
+      else if (e.key === '/') { e.preventDefault(); inputOp('/'); }
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Backspace') {
+        currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
+        updateDisplay(currentInput);
+      }
+      else if (e.key === 'Escape') clearAll();
+    });
+
+    // Glowing cursor
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+    });
+    document.querySelectorAll('button, a').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform  = 'translate(-50%,-50%) scale(2)';
+        cursor.style.background = '#fbbf24';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.transform  = 'translate(-50%,-50%) scale(1)';
+        cursor.style.background = '#ec4899';
+      });
+    });
+  </script>
+
+</body>
+</html>
